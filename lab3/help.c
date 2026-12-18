@@ -25,8 +25,8 @@ void print_err(const char *what)
     print_str(2, "\n");
 }
 
-// чтение строки из fd до '\n' или EOF (вместо fgets).
-// Возвращает длину строки, -1 — EOF, -2 — ошибка.
+// чтение строки из fd до \n или EOF.
+// Возвращает длину строки, -1  EOF, -2  ошибка.
 int read_line(int fd, char *buf, size_t cap)
 {
     size_t n = 0;

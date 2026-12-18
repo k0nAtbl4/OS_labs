@@ -19,9 +19,8 @@ int main(void)
 {
     
 
-    // создание общей памяти: shm_open -> ftruncate -> mmap
 
-    // имя сегмента не константное: уникально для каждого запуска
+    // имя сегмента уникально для каждого запуска
     char shm_name[64] = "/lab3_shm_";
     long pid = getpid();
     char digits[24];
@@ -36,7 +35,7 @@ int main(void)
         shm_name[si++] = digits[--nd];
     shm_name[si] = '\0';
 
-    // имя семафора — тоже не константное
+    // имя семафора тоже не константное
     char sem_in_name[64] = "/lab3_sem_in_";
     int sn = (int)strlen(sem_in_name);
     for (int d = nd_all - 1; d >= 0; d--)
@@ -56,7 +55,7 @@ int main(void)
     sem_out_name[so] = '\0';
 
     //создаём именованный сегмент общей памяти (файл в /dev/shm)  ((держиться в ram))
-    int shm_fd = shm_open(shm_name, O_CREAT | O_EXCL | O_RDWR, 0600);
+    int shm_fd = shm_open(shm_name, O_CREAT | O_EXCL | O_RDWR, 0600); // O_EXCL если уже есть то не создавать  0600 маска прав на читать писать rw
     if (shm_fd == -1) {
         print_err("shm_open");
         exit(EXIT_FAILURE);
@@ -70,8 +69,8 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-    // отображаем сегмент в адресное пространство процесса
-    struct Shared *shm_ptr = mmap(NULL, (size_t)SHM_SIZE, PROT_READ | PROT_WRITE,
+    // отображаем сегмент в адресное пространство процесса 
+    struct Shared *shm_ptr = (struct Shared *)mmap(NULL, (size_t)SHM_SIZE, PROT_READ | PROT_WRITE,
                                   MAP_SHARED, shm_fd, 0);
     if (shm_ptr == MAP_FAILED) {
         print_err("mmap");

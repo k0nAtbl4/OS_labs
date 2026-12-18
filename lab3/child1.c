@@ -71,7 +71,6 @@ int main(int argc, char **argv)
 
         shm_ptr->len_mid = len;
 
-        //  в buf_mid лежит результат
         sem_post(sem_mid);
     }
 
