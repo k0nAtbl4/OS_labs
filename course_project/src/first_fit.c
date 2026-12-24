@@ -2,11 +2,11 @@
 #include <stdint.h>
 
 static const size_t HEADER_SIZE = 16;
+static const size_t ALIGNMENT = 16;
 
 static size_t align_up(size_t size)
 { // размещение данных по адресам, кратным определённому числу байт (выравнивание)
-    size_t alignment = 16;
-    size_t result = ((size + alignment - 1) / alignment) * alignment;
+    size_t result = ((size + ALIGNMENT - 1) / ALIGNMENT) * ALIGNMENT;
     return result;
 }
 
@@ -14,7 +14,7 @@ FirstFitAllocator *first_fit_create(void *memory, size_t memory_size)
 {
 
     size_t alloc_size = align_up(sizeof(FirstFitAllocator));
-    if (memory == NULL || alloc_size + HEADER_SIZE + 16 > memory_size)
+    if (memory == NULL || alloc_size + HEADER_SIZE + ALIGNMENT > memory_size)
     {
         return NULL;
     }
@@ -42,9 +42,8 @@ void *first_fit_alloc(FirstFitAllocator *allocator, size_t new_size)
     }
 
     size_t aligned_size = align_up(new_size);
-    size_t alignment = 16;
 
-    if (new_size > SIZE_MAX - (alignment - 1))
+    if (new_size > SIZE_MAX - (ALIGNMENT - 1))
     {
         return NULL;
     }
@@ -56,7 +55,7 @@ void *first_fit_alloc(FirstFitAllocator *allocator, size_t new_size)
         if (current_block->size >= aligned_size)
         {
 
-            if (current_block->size - aligned_size >= HEADER_SIZE + alignment)
+            if (current_block->size - aligned_size >= HEADER_SIZE + ALIGNMENT)
             {
                 void *result = (unsigned char *)current_block + HEADER_SIZE;
                 BlockHeader *new_block = (BlockHeader *)((unsigned char *)current_block + HEADER_SIZE + aligned_size);
